@@ -21,6 +21,11 @@ from pathops import Path, FillType
 SRC = os.path.expanduser("~/.config/herdr-app/icons")
 # name -> (svg, which <path> elements to keep; None = all). Codex's first path is
 # its coloured tile, so only the glyph on it is kept.
+# MAX_SIDE overrides, in ems, for marks that read small at the baseline cap. The
+# bar's widest icons (comments, gamepad) reach 1.155em, so that is the ceiling.
+MAX_SIDE_OVERRIDE = {
+    "grok": 1.15,
+}
 MARKS = [
     ("claude_code", "claude.svg", None),
     ("pi", "pi.svg", None),
@@ -47,7 +52,7 @@ EM = 1000
 # gear, music, bolt, book, comments and gamepad glyphs have sqrt(ink area) 211-328
 # (median ~265) and a longest side of at most 370.
 TARGET_SQRT_AREA = 0.62  # of the em; 250px at 400px, a little under the median
-MAX_SIDE = 1.05          # of the em; 420px at 400px. The bar's wide icons reach 462px (comments, gamepad), so a thin mark may run past the 370px square ones
+MAX_SIDE = 1.05          # baseline, of the em; 420px at 400px. The bar's wide icons reach 462px (comments, gamepad), so a thin mark may run past the 370px square ones
 
 def paths(svg, keep):
     out = []
@@ -74,7 +79,8 @@ for n, (name, svg, keep) in enumerate(MARKS):
     x0, y0, x1, y1 = bp.bounds
     ap = AreaPen(None); merged.draw(ap)
     area = abs(ap.value)
-    s = min(EM * TARGET_SQRT_AREA / area ** 0.5, EM * MAX_SIDE / max(x1 - x0, y1 - y0))
+    cap = MAX_SIDE_OVERRIDE.get(name, MAX_SIDE)
+    s = min(EM * TARGET_SQRT_AREA / area ** 0.5, EM * cap / max(x1 - x0, y1 - y0))
     # SVG y points down; centre the mark on the em box, vertically on the icon band.
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     pen = TTGlyphPen(None)
