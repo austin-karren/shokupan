@@ -5,7 +5,8 @@
 #
 #   uv run --with fonttools --with skia-pathops python build-shokupan-agents.py
 #
-# Codepoints sit in plane 16 private use, clear of every Nerd Font range. Keep
+# Codepoints start at U+E400, a private-use run no Nerd Font icon or installed font
+# uses. Not plane 16: Qt draws a box for those instead of falling back. Keep
 # MARKS append-only: a codepoint is saved in ~/.local/state/workspace-hud/*.icon.
 import os, re
 from fontTools.fontBuilder import FontBuilder
@@ -36,7 +37,7 @@ MARKS = [
     ("mastracode", "mastracode.svg", None),
     ("muse", "muse.svg", None),
 ]
-BASE = 0x100000
+BASE = 0xE400
 EM, FIT = 1000, 760  # em size; longest side of every mark
 
 def paths(svg, keep):
