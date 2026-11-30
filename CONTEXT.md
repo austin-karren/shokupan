@@ -169,6 +169,13 @@ Sixteen colours extracted from an image, before any theme files are rendered fro
 them. An input to a generated Theme.
 _Avoid_: theme, colorscheme
 
+**Agent browser**:
+Helium, always. Agents drive it with `AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/helium-browser`
+(set session-wide) for headless runs, and `helium-browser --user-data-dir=$(mktemp -d)`
+for headed walks — a throwaway profile, never Austin's. Chromium and
+agent-browser's bundled Chrome are not used (ADR-0054).
+_Avoid_: chromium, "the browser" in a lane prompt without naming Helium
+
 ## The four menus
 
 These are the terms most worth being strict about. They are reachable within one

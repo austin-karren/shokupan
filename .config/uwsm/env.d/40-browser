@@ -1,3 +1,6 @@
 # Helium is the only browser. Tools that read $BROWSER (gh, xdg-open fallback,
 # CLIs that open a URL) launch it instead of falling back to Chromium.
 export BROWSER=/home/austinkarren/.local/bin/helium-launch
+
+# agent-browser would otherwise download and drive its own Chrome (ADR-0054).
+export AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/helium-browser
