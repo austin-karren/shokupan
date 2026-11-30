@@ -14,6 +14,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.areaPen import AreaPen
 from fontTools.svgLib.path import parse_path
 from pathops import Path, FillType
 
@@ -38,7 +39,15 @@ MARKS = [
     ("muse", "muse.svg", None),
 ]
 BASE = 0xE400
-EM, FIT = 1000, 760  # em size; longest side of every mark
+EM = 1000
+# Sizing is derived, not hand-tuned. A mark is scaled until its ink area matches
+# the bar's own Nerd Font icons, so a thin mark (Grok, Gemini) is not dwarfed by
+# a solid one (Codex), but never past the tallest of those icons. Measured on
+# 2026-11-30 from the shipped JetBrainsMono Nerd Font at 400px: the globe, Slack,
+# gear, music, bolt, book, comments and gamepad glyphs have sqrt(ink area) 211-328
+# (median ~265) and a longest side of at most 370.
+TARGET_SQRT_AREA = 0.62  # of the em; 250px at 400px, a little under the median
+MAX_SIDE = 0.925         # of the em; 370px at 400px
 
 def paths(svg, keep):
     out = []
@@ -63,13 +72,15 @@ for n, (name, svg, keep) in enumerate(MARKS):
         merged.addPath(p) if hasattr(merged, "addPath") else [merged.getPen() and p.draw(merged.getPen())]
     bp = BoundsPen(None); merged.draw(bp)
     x0, y0, x1, y1 = bp.bounds
-    s = FIT / max(x1 - x0, y1 - y0)
+    ap = AreaPen(None); merged.draw(ap)
+    area = abs(ap.value)
+    s = min(EM * TARGET_SQRT_AREA / area ** 0.5, EM * MAX_SIDE / max(x1 - x0, y1 - y0))
     # SVG y points down; centre the mark on the em box, vertically on the icon band.
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     pen = TTGlyphPen(None)
     merged.draw(Cu2QuPen(TransformPen(pen, (s, 0, 0, -s, EM / 2 - s * cx, 360 + s * cy)), max_err=1.0, reverse_direction=True))
     glyphs[name] = pen.glyph(); cmap[BASE + n] = name; metrics[name] = (EM, 0)
-    print(f"U+{BASE + n:X} {name}")
+    print(f"U+{BASE + n:X} {name:12} scale {s:.2f}")
 
 fb = FontBuilder(EM, isTTF=True)
 fb.setupGlyphOrder(list(glyphs)); fb.setupCharacterMap(cmap); fb.setupGlyf(glyphs)
