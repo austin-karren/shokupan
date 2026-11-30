@@ -47,7 +47,7 @@ EM = 1000
 # gear, music, bolt, book, comments and gamepad glyphs have sqrt(ink area) 211-328
 # (median ~265) and a longest side of at most 370.
 TARGET_SQRT_AREA = 0.62  # of the em; 250px at 400px, a little under the median
-MAX_SIDE = 0.925         # of the em; 370px at 400px
+MAX_SIDE = 1.05          # of the em; 420px at 400px. The bar's wide icons reach 462px (comments, gamepad), so a thin mark may run past the 370px square ones
 
 def paths(svg, keep):
     out = []
