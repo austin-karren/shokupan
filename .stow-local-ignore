@@ -38,3 +38,6 @@
 # keys.json too: Herdr rewrites it when it migrates keybindings. herdr-mods-sync
 # installs it only when missing, so a live edit is never overwritten.
 ^/\.config/herdr-app/keys\.json$
+
+# Build script for the agent-icon font; the font itself is what gets linked.
+^/\.local/share/fonts/build-shokupan-agents\.py$
