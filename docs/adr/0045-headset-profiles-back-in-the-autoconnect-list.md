@@ -457,3 +457,41 @@ reopen a stream that was on "Default". Reload the tab.
 
 Re-diff the override against `/usr/share/wireplumber/scripts/device/` after
 every wireplumber upgrade.
+
+## Amendment, 2026-11-30 — a held microphone keeps the buds from the phone
+
+The buds support multipoint, and the phone stopped being able to play through
+them while they were connected here. Nothing in the WirePlumber drop-ins was at
+fault. The card sat on `headset-head-unit` all day, and `pw-link -l` showed
+`hex:input_MONO` linked to `bluez_input.58:18:62:63:C5:D0`. Hex, the dictation
+service, held a capture stream open on the buds' mic, so the autoswitch script
+kept the headset profile (any linked capture stream does that, which is its job).
+
+The system default input had moved to the buds' mic. Hex's
+`avoid_bluetooth_microphone` was on, but that move only happens when a dictation
+starts, not for the stream already held. Hex 3.4.0 (upgraded from 3.3.0 on
+2026-11-23, the likely start, not confirmed).
+
+**Fix, in Hex's settings (`~/.local/share/hex/settings.json`, not in this repo):**
+
+- `release_microphone_while_idle` true. Hex closes the mic between dictations, and
+  the card returns to `a2dp-sink` within seconds.
+- `avoid_bluetooth_microphone` false. Austin wants the buds' mic, which is far
+  better than the StreamCam's, so Hex should not swap it out.
+
+Checked with `hex dictation start` / `cancel`: during a dictation the card is on
+`headset-head-unit` and Hex records from `bluez_input`; about 2s after, it is back
+on `a2dp-sink`. The phone worked again. Not measured: start-up delay, or whether
+the first words are clipped. Each dictation briefly puts the buds in call quality,
+and a phone playing at that moment may lose them for a moment.
+
+**Diagnosing a repeat:** `pactl list cards | grep "Active Profile"`. A card on
+`headset-head-unit` while idle means something holds the buds' mic;
+`pw-link -l | grep bluez_input` names it.
+
+**Revert:** `hex settings set release_microphone_while_idle false` and
+`hex settings set avoid_bluetooth_microphone true`.
+
+Upstream: a comment on anomalyco/hex#788 (open, `needs-design`) asks for an
+auto-release when the held input is a Bluetooth headset. Posted 2026-11-30; draft
+at `docs/upstream/hex-bluetooth-idle-mic-multipoint.md`. Nothing further owed.
