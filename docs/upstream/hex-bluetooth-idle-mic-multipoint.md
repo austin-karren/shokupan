@@ -1,8 +1,10 @@
 # Draft comment: Hex's idle microphone keeps a multipoint headset in hands-free
 
-**Status: draft — not posted.** Same rule as the other drafts here (ADR-0044
-rule 5, restated in `CLAUDE.md`): written for review, posted only on an explicit
-go.
+**Status: posted by Austin, 2026-11-30**, as a comment on hex#788. Nothing more
+is owed upstream for now: the issue is already `needs-design`, and this comment
+is taken as enough. Revisit only if Hex ships a design for it or the issue is
+closed without one. (Rule: ADR-0044 rule 5, restated in `CLAUDE.md`; posted only
+on an explicit go.)
 
 Upstream: Hex (`hex-bin` 3.4.0, Linux), as a comment on
 [anomalyco/hex#788](https://github.com/anomalyco/hex/issues/788) ("Release the
@@ -10,7 +12,7 @@ microphone when idle automatically when it's a Bluetooth headset",
 `needs-design`). Not a new issue: it asks for the same thing, and adds a case
 #788 does not cover.
 
-## Comment (draft)
+## Comment (as posted)
 
 Another Linux data point, with two things the thread doesn't have yet.
 
@@ -53,7 +55,7 @@ Suggestion, in line with the `needs-design` label: an auto-release only when the
 held input is a Bluetooth headset, so everyone else keeps the always-open
 default. Happy to test a build.
 
-## Before posting
+## Notes from before posting (kept for the record)
 
 - Check on 3.5.2 first; `hex status` reports an update is available and I ran
   3.4.0.
