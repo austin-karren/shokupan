@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# A theme can change Hyprland's corner rounding. Hyprland reloads after this
+# hook starts, so wait for it before reading the value.
+( sleep 3; herdr-app-corners ) >/dev/null 2>&1 &

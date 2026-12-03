@@ -1,0 +1,27 @@
+#!/bin/bash
+
+# Make the Herdr GUI's corner rounding follow Hyprland's.
+#
+# Reads decoration:rounding from the running Hyprland and writes it into every
+# "radii" of the personal layout main-omarchy2 (a clone of Herdr's main, whose
+# own corners are fixed at 11px). Herdr caps radii at 13px. Herdr reloads the
+# layout file live. Run by the theme-set hook and by herdr-app-corners.path,
+# which watches Omarchy's corners toggle.
+
+set -uo pipefail
+
+LAYOUT="${XDG_CONFIG_HOME:-$HOME/.config}/herdr-app/layouts/main-omarchy2.json"
+[[ -f $LAYOUT ]] || exit 0
+
+r=$(hyprctl getoption decoration:rounding -j 2>/dev/null | jq -r '.int // empty')
+[[ $r =~ ^[0-9]+$ ]] || exit 0
+(( r > 13 )) && r=13
+
+tmp=$(mktemp "$LAYOUT.XXXXXX")
+if jq --argjson r "$r" '(.. | objects | select(has("radii")) | .radii) = [$r,$r,$r,$r]' "$LAYOUT" >"$tmp" \
+  && ! cmp -s "$tmp" "$LAYOUT"; then
+  chmod --reference="$LAYOUT" "$tmp"
+  mv "$tmp" "$LAYOUT"
+else
+  rm -f "$tmp"
+fi

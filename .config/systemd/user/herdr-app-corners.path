@@ -1,0 +1,8 @@
+[Unit]
+Description=Re-sync Herdr GUI corners when Omarchy's corners toggle changes
+
+[Path]
+PathChanged=%h/.local/state/omarchy/toggles/hypr
+
+[Install]
+WantedBy=default.target
