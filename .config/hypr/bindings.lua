@@ -33,6 +33,9 @@
 -- dismiss the lock screen (it cannot - but do not even ask).
 local persistent_layers = {
   ["omarchy-bar"] = true,
+  ["omarchy-bar-mist"] = true, -- new permanent bar-adjacent layer; without this,
+  -- close_omarchy_popup() misread it as a transient popup and SUPER+W never
+  -- reached the window/app-retype logic below it, confirmed live 2026-12-16.
   ["omarchy-background"] = true,
   ["omarchy-osd"] = true,
   ["omarchy-notifications"] = true,
@@ -60,10 +63,18 @@ end
 -- down, then up 50ms later. Not hl.dsp.send_shortcut, which sometimes leaves
 -- the synthetic key stuck and repeating - the .conf-era close-surface had that
 -- bug and did not know it. https://github.com/hyprwm/Hyprland/discussions/14099
+--
+-- No `window = "activewindow"`: on this Hyprland build (0.57.2-12.1) that
+-- selector no longer resolves inside send_key_state - it errors
+-- "send_key_state: window not found" and silently does nothing, which is why
+-- SUPER+W stopped closing browser tabs/Hex after the latest update (confirmed
+-- live via hyprctl dispatch). Omitting `window` sends to the focused surface
+-- implicitly, which Omarchy's own clipboard bindings switched to for the same
+-- reason (layer-shell panels; `activewindow` never targeted those either).
 local function retype(mods, key)
-  hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down", window = "activewindow" }))
+  hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down" }))
   hl.timer(function()
-    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up", window = "activewindow" }))
+    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up" }))
   end, { timeout = 50, type = "oneshot" })
 end
 
@@ -122,13 +133,6 @@ o.bind("SUPER + W", "Close pane or window", close_smallest)
 o.bind("CTRL + Q", "Close window", function()
   if not close_omarchy_popup() then
     hl.dispatch(hl.dsp.window.close())
-  end
-end)
-
--- macOS Cmd+Q: deliver an app-level quit by retyping CTRL+Q into the window.
-o.bind("SUPER + Q", "Quit app", function()
-  if not close_omarchy_popup() then
-    retype("CTRL", "Q")
   end
 end)
 
@@ -523,7 +527,7 @@ o.bind("SUPER + SHIFT + D", "Containers", { tui = "podman-tui" })
 -- Dictation keys from before Alt + Space and Right Alt became the defaults.
 -- Remove these lines to give the keys back to applications.
 if o.dictation_installed and o.dictation_installed() then
-  o.bind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
+  o.rebind("SUPER + CTRL + X", "Toggle dictation", "omarchy-dictation toggle")
   o.bind_hold("F9", "Start dictation (push-to-talk)", "omarchy-dictation start", "Stop dictation (push-to-talk)", "omarchy-dictation stop")
 end
 
